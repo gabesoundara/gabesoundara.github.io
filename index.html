@@ -41,7 +41,7 @@ main{margin-left:16%;height:100dvh;overflow:hidden}.view:not([hidden]){height:10
  .mobile-contact{position:fixed;z-index:100;bottom:0;left:0;right:0;display:flex;align-items:center;gap:18px;min-height:60px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#fff;color:#111;box-shadow:0 -1px 8px #0002;font:700 12px Arial,Helvetica,sans-serif}
  .mobile-contact .mobile-name{margin-right:auto;font-size:14px}.mobile-contact a{color:#111;text-decoration:none;white-space:nowrap}
  .media-column{background:#3f2857;color:#fff}.media-column .mobile-section-label{background:#3f2857;color:#fff}.media-summary{color:#fff}
-}</style>
+}.mobile-feed{display:none}@media(max-width:700px){.view[hidden],.view:not([hidden]){display:none!important}.mobile-feed{display:block;width:100%}.mobile-feed-item{display:block;width:100%;margin:0;background:#fff}.mobile-feed-item img{display:block;width:100%;height:auto}.mobile-feed-embed{padding:8px;background:#fff}.mobile-feed-embed iframe{width:100%;display:block;aspect-ratio:16/9;border:0}.mobile-feed-embed.soundcloud iframe{height:190px;aspect-ratio:auto}.mobile-contact{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0}.mobile-contact .mobile-name{margin:0;font-size:14px}.mobile-contact span{text-align:center}.mobile-contact>a:last-child{grid-column:3;text-align:right}}</style>
 </head>
 <body>
 <aside class="identity" id="site-menu" aria-label="About Gabe">
@@ -74,5 +74,44 @@ document.querySelector('#openInfo').addEventListener('click',()=>dialog.showModa
 document.querySelector('#closeInfo').addEventListener('click',()=>dialog.close());
 dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close()});
 </script>
-<div class="mobile-contact" aria-label="Contact"><a class="mobile-name" href="#top">Gabe Soundara</a><a href="mailto:gbsoundara03@gmail.com">EMAIL</a><a href="https://www.linkedin.com/in/gabesoundara/" target="_blank" rel="noopener noreferrer">LINKEDIN</a></div></body>
+<div class="mobile-feed" id="mobile-feed"><div id="mobile-feed-items"></div><div id="mobile-feed-sentinel" aria-hidden="true"></div></div><div class="mobile-contact" aria-label="Contact"><a class="mobile-name" href="#top">GS</a><a href="mailto:gbsoundara03@gmail.com">CONTACT</a></div><script>
+if(window.matchMedia('(max-width: 700px)').matches){
+ const cards=[
+  {src:'https://gabesoundara.com/images/events/over-the-leaves-scenic.jpg',href:'events/over-the-leaves.html',alt:'Over the Leaves'},
+  {src:'images/community/movie-night/audience.jpg',href:'community/family-formation.html',alt:'Movie Night'},
+  {src:'images/honor-flight/honor-flight-logo.png',href:'campaigns/honor-flight.html',alt:'Honor Flight'},
+  {src:'images/community/trunk-or-treat/04671.jpg',href:'community/family-formation.html',alt:'Trunk or Treat'},
+  {src:'https://gabesoundara.com/images/events/under-the-trees-poster.jpg',href:'events/under-the-trees.html',alt:'Under the Trees'},
+  {src:'images/community/summer-fun/playground.jpg',href:'community/family-formation.html',alt:'Summer Fun'},
+  {src:'https://gabesoundara.com/images/campaigns/cheatham-county-1.jpg',href:'campaigns/cheatham-tourism.html',alt:'Cheatham County Tourism'},
+  {src:'https://gabesoundara.com/images/events/triple-threat-poster3.jpg',href:'events/triple-threat.html',alt:'Triple Threat'},
+  {src:'images/honor-flight/tv-interview.jpg',href:'campaigns/honor-flight.html',alt:'Honor Flight interview'},
+  {src:'images/community/movie-night/food.jpg',href:'community/family-formation.html',alt:'Movie Night food'},
+  {src:'images/community/summer-fun/field.jpg',href:'community/family-formation.html',alt:'Summer Fun'},
+  {src:'images/campaigns/graduation.jpg',alt:'Gabe Soundara at graduation'},
+  {src:'images/community/trunk-or-treat/04709.jpg',href:'community/family-formation.html',alt:'Trunk or Treat'},
+  {src:'https://gabesoundara.com/images/events/under-the-trees-crowd.jpg',href:'events/under-the-trees.html',alt:'Under the Trees'},
+  {src:'images/campaigns/presentation.jpg',alt:'Gabe Soundara discussing a project'},
+  {src:'images/honor-flight/campaign-graphic.jpg',href:'campaigns/honor-flight.html',alt:'Honor Flight campaign'},
+  {src:'https://gabesoundara.com/images/campaigns/cheatham-county-2.jpg',href:'campaigns/cheatham-tourism.html',alt:'Cheatham County Tourism'}
+ ];
+ const media=[
+  {embed:'https://www.youtube.com/embed/-xI1FW09nX4',title:'Nolan Barba – Black Ice'},
+  {embed:'https://www.youtube.com/embed/ppbuGARM8Rg',title:'Video interview'},
+  {embed:'https://www.youtube.com/embed/v7l-xecVXNI',title:'Video project'},
+  {embed:'https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/user-548637530/the-melting-pod&auto_play=false&show_user=true&visual=true',title:'The Melting Pod',audio:true}
+ ];
+ const container=document.getElementById('mobile-feed-items');
+ function appendBatch(includeMedia){
+  const pool=cards.concat(media);
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+  for(const item of pool){
+   if(item.embed){const box=document.createElement('div');box.className='mobile-feed-embed'+(item.audio?' soundcloud':'');const frame=document.createElement('iframe');frame.src=item.embed;frame.title=item.title;frame.loading='lazy';frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';frame.allowFullscreen=true;box.appendChild(frame);container.appendChild(box);continue}
+   const box=document.createElement(item.href?'a':'div');box.className='mobile-feed-item';if(item.href)box.href=item.href;const img=document.createElement('img');img.src=item.src;img.alt=item.alt;img.loading='lazy';box.appendChild(img);container.appendChild(box)
+  }
+ }
+ appendBatch(true);
+ if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))appendBatch(false)},{rootMargin:'1000px'});observer.observe(document.getElementById('mobile-feed-sentinel'))}
+}
+</script></body>
 </html>
